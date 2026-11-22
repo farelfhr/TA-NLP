@@ -1,0 +1,4 @@
+# Conservative concurrency: use parallel agents only for independent work.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 2

@@ -1,0 +1,112 @@
+{
+  "calibration_sha256": "3a73f1addad4c4b149e1bfe31c7dbeee458c6d19edd9bd7facaa0414db43d8f8",
+  "dataset": {
+    "canonical_schema_sha256": "3442f87ed5406c2669ee9869484d197ee1746c3f9c61855e94dc7d0ebe6ef4ea",
+    "preprocessing_version": 1,
+    "schema_version": 1,
+    "source_archive_sha256": "dc2d0f40e889218135e860d00d2efad3a84c13fadb5becca74e4eccc09caa3b5"
+  },
+  "evaluation_files": {
+    "human_test.easy.jsonl": {
+      "rows": 989,
+      "variant": "human_easy"
+    },
+    "human_test.hard.jsonl": {
+      "rows": 989,
+      "variant": "human_hard"
+    },
+    "test.easy.jsonl": {
+      "rows": 2997,
+      "variant": "easy"
+    },
+    "test.hard.jsonl": {
+      "rows": 3078,
+      "variant": "hard"
+    }
+  },
+  "kind": "tcaqa_final_benchmark_v1",
+  "model": {
+    "device": "cpu",
+    "model_and_tokenizer_sha256": {
+      "config.json": "688d980e03e028843d378fb3bf9919dc4b677b24e2a6ef37c97815d5c056151b",
+      "model.safetensors": "240478c7251d5e55be35feb47177054b960259b9328af662ea3cee87ce9755a6",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer_config.json": "c95bd2738add69376f7b8dea64d917128f949f174daa48910c5d8bf87bad36e2",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "model_id": "deepset/minilm-uncased-squad2",
+    "packages": {
+      "numpy": "2.5.5",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.22.2",
+      "torch": "2.8.0+cpu",
+      "transformers": "4.57.6"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.1",
+    "revision": "934656cdda79824eabf503ed56e15c01ddbdbe3f",
+    "settings": {
+      "cpu_threads": 4,
+      "max_answer_tokens": 30,
+      "max_length": 384,
+      "seed": 17,
+      "stride": 128,
+      "window_batch_size": 4
+    },
+    "tokenizer": "BertTokenizerFast"
+  },
+  "sampling": {
+    "method": "smallest SHA-256 of seed:raw_id independently per file; ties by canonical ID; zero means all",
+    "model_rows_per_file": 32,
+    "seed": 17
+  },
+  "sensitivity_excluded_groups": [
+    "/wiki/William_Carvalho#P54",
+    "/wiki/Attaphol_Buspakom#P54"
+  ],
+  "source_sha256": {
+    "__init__.py": "d011341c7997c89a560375a92a01baa4b6151112d75a54395871c6accaf060dd",
+    "answerability/__init__.py": "27c203bc0c9c20b34890b9d8e257a7dc34e2e42c91f1c9ff8b24793eb3285626",
+    "answerability/evaluation.py": "0c2f208d3781b2e8356d0d362c1a3544eea6428edb963ccf634ac138c8a57cfa",
+    "answerability/policy.py": "b64697e221ea9ef137ea4352a8e31871aacd859c27c77aecf47f23a18705a4bf",
+    "baseline/__init__.py": "6e6ad528a781ac846940383f70f867f3c0fc3259dd7308a6e4ff71670c75f84e",
+    "baseline/evaluation.py": "708bddee74f571c6b22aba9e58ae45b5ad22220174876f109e46e9ce703ea631",
+    "baseline/metrics.py": "6d2570e50275d0abc1af495c68d8bb66ec554c47a590f8e560c3d9f2147bd18d",
+    "baseline/model.py": "0bbbcc44f1f1408834af551cf08e02a98f3b7c405af9f9a8f8f45b21dd171ce6",
+    "baseline/scoring.py": "018eb6b6f741085631e293fadc70ae5510f836001b87c65eb01a9f8bf08bd223",
+    "benchmark.py": "fbf764845cdadabc7b15a7158efb6b297f418967a059407279527495e9590c61",
+    "benchmark_fixtures.py": "ff0aeff54661ae08a9551ed204a567e7c5fdabf566ed273b8411d2fdb09ecd15",
+    "benchmark_metrics.py": "297ce2e210aab58d1302c44518f95f72338d0e517b606ce6b57faa56bbdaea7b",
+    "cli.py": "8b0920ba8785dd7132bd3b556c6928748b92e4c36822b4271c207561bb0e7e9c",
+    "config.py": "80c3db77b337e6f9db361ec30198d94490bd0c365dc824982eb15e517fc39379",
+    "data/__init__.py": "85b6e6b53ab33f7162754f6191aefb6bcca068234c6232a512d773c768680742",
+    "data/loaders.py": "67088bf1803b6dae852e19f667d3b99c766ef03efe622a7ff842228d6a122d9d",
+    "data/normalize.py": "920601e6e01c8d268cf675c67c10d8f4cfc95d569fc7522606ad6a897558548b",
+    "data/timeqa.py": "06e004bf1afe7a511112be2cb06e4a64191c1883bb890cb52d6b83e82b494265",
+    "logging_config.py": "51b0d886bd2711ce7879f4fc47df53fb5958a0ace6426bb1164aab9f60e02dd0",
+    "pipeline.py": "1a9850ca3484cc710dec2016f08baa42173f0420a58f0bf1e2409df78bcd06d6",
+    "temporal/__init__.py": "436f4cdf2c17b301b90dfc8eb106422694156ac42fadba73cbed4db93bebfa6e",
+    "temporal/evaluation.py": "c21f1e7512aaecd7cbe8005a927bd188514fec6c31b28841882d12fdbfaa8940",
+    "temporal/intervals.py": "eea35dd67acd620b3d179195d63d2cd810569ae3b5ca71028306471ea686d4bf",
+    "temporal/normalization.py": "174b16398bc3bbe6093277a82d44a357433e87738a72dcc6018240e166110f65",
+    "temporal/parser.py": "e5d5845f6510283cb17c00f3c428ded0431e599b23f28c7530e96a4da491dbac",
+    "verification/__init__.py": "daa533baaa2ff5a42eb247974cc59762ec3c2c16e9fb56cea9b3bffca399d138",
+    "verification/consistency.py": "28604e0299f3191e717ad96bb75666699345d388aa68c5b549b0ae926739ac61",
+    "verification/evidence.py": "06d135a69d0b71684378de12850ce50d9a9f720b92bef1fa69239c4294901535"
+  },
+  "threshold": -7.928755164146423,
+  "validation_report_sha256": "9306e9b0e7a34f80cc181258286b735c2c519fcd0713109cf1c61dabd1ad1f12",
+  "variants": {
+    "full": "Phase 08 MiniLM pipeline with frozen Dev margin veto.",
+    "rules": "Phase 08 rules pipeline over every held-out row.",
+    "rules_without_consistency": "Rules pipeline with the same consistency ablation as the neural run.",
+    "rules_without_temporal_reasoning": "Rules pipeline with the same temporal release ablation as the neural run.",
+    "standard": "Frozen MiniLM margin and top source span.",
+    "temporal": "Standard candidate plus a temporal match with the unambiguous time cue in its containing sentence.",
+    "without_answerability": "Run the actual full pipeline with the Dev margin veto disabled.",
+    "without_consistency": "Retain exact source and temporal match and the Dev margin. Remove consistency and unresolved-assertion vetoes.",
+    "without_evidence_abstention": "Emit the score-approved top span regardless of evidence checks. Equals standard QA for a single scored span.",
+    "without_temporal_extraction": "Withhold the query interval and retain strict temporal sufficiency.",
+    "without_temporal_reasoning": "Retain actual scope, source linkage, margin and consistency findings. Remove the temporal release requirement."
+  }
+}

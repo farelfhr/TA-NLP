@@ -1,0 +1,5 @@
+# Preserve the bytes used by the frozen benchmark and demo offsets.
+src/tcaqa/**/*.py text eol=lf
+schemas/*.schema.json text eol=lf
+reports/PHASE_09_FROZEN.json text eol=lf
+examples/temporal-qa.txt text eol=lf

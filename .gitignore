@@ -1,0 +1,29 @@
+# Python environments and generated files
+/.venv/
+/build/
+/dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+
+# Dataset files, model artifacts, and logs
+/data/raw/
+/data/processed/
+Time-Sensitive-QA-main.zip
+/checkpoints/
+/models/
+*.safetensors
+/logs/
+*.log
+
+# Local credentials
+.env
+.env.*
+!.env.example
+/secrets/
+*.key
+*.pem

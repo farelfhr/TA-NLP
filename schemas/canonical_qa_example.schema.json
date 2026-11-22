@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tca-qa.local/schemas/canonical_qa_example.schema.json",
+  "title": "TCA-QA Canonical QA Example",
+  "description": "Proposed normalized internal dataset record; do not use as a raw TimeQA schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "example_id",
+    "split",
+    "source_variant",
+    "question",
+    "document",
+    "gold_answers",
+    "is_unanswerable",
+    "answer_spans",
+    "source_metadata"
+  ],
+  "properties": {
+    "example_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "train",
+        "dev",
+        "test",
+        "custom"
+      ]
+    },
+    "source_variant": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "hard",
+        "human_easy",
+        "human_hard",
+        "synthetic",
+        "unknown"
+      ]
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "text"
+      ],
+      "properties": {
+        "document_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "gold_answers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "is_unanswerable": {
+      "type": "boolean"
+    },
+    "answer_spans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start_char",
+          "end_char",
+          "text"
+        ],
+        "properties": {
+          "start_char": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_char": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string"
+          },
+          "paragraph_id": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "source_metadata": {
+      "type": "object",
+      "required": [
+        "source_file"
+      ],
+      "properties": {
+        "source_file": {
+          "type": "string"
+        },
+        "raw_record_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "raw_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_target_value": {},
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

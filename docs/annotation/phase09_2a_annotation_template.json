@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "example_id": null,
+  "document_id": null,
+  "context_sha256": null,
+  "component_id": null,
+  "annotator_id": null,
+  "annotation_state": "UNSTARTED",
+  "scope": {
+    "entity_status": null,
+    "question_entity_span": null,
+    "canonical_local_id": null,
+    "document_alias_spans": [],
+    "ambiguity_candidates": [],
+    "intent": null,
+    "relation_label": null,
+    "relation_catalog_status": null,
+    "relation_direction": null,
+    "argument_roles": [],
+    "query_time": {
+      "question_cue_spans": [],
+      "operator": null,
+      "normalized_interval": null,
+      "granularity": null,
+      "quantifier": null,
+      "ambiguity": null
+    }
+  },
+  "evidence_units": [],
+  "assertions": [],
+  "temporal_attachments": [],
+  "overall_answerability": null,
+  "negative_taxonomy": [],
+  "notes": null,
+  "adjudication": null
+}

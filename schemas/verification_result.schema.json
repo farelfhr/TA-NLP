@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tca-qa.local/schemas/verification_result.schema.json",
+  "title": "TCA-QA Verification Result",
+  "description": "Canonical structured result returned by the TCA-QA decision gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision",
+    "temporal_status",
+    "evidence_status",
+    "consistency_status",
+    "answerability_status",
+    "candidate_answers",
+    "reason_codes",
+    "explanation"
+  ],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": [
+        "ANSWER",
+        "QUALIFIED_ANSWER",
+        "ABSTAIN"
+      ]
+    },
+    "query_interval": {
+      "anyOf": [
+        {
+          "$ref": "temporal_interval.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "temporal_status": {
+      "type": "string",
+      "enum": [
+        "MATCH",
+        "PARTIAL",
+        "NO_MATCH",
+        "UNKNOWN"
+      ]
+    },
+    "evidence_status": {
+      "type": "string",
+      "enum": [
+        "SUPPORTED",
+        "UNSUPPORTED",
+        "AMBIGUOUS",
+        "UNKNOWN"
+      ]
+    },
+    "consistency_status": {
+      "type": "string",
+      "enum": [
+        "CONSISTENT",
+        "CONFLICT",
+        "UNKNOWN"
+      ]
+    },
+    "answerability_status": {
+      "type": "string",
+      "enum": [
+        "ANSWERABLE",
+        "UNANSWERABLE",
+        "UNCERTAIN"
+      ]
+    },
+    "candidate_answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "answer",
+          "evidence_ids"
+        ],
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "supported_interval": {
+            "anyOf": [
+              {
+                "$ref": "temporal_interval.schema.json"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "coverage": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "selective_risk_estimate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}
