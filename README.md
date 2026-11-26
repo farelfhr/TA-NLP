@@ -1,8 +1,8 @@
 # TCA-QA
 
-**Temporal Consistency-Aware Question Answering (TCA-QA)** is an English single-document QA research prototype. The CLI answers supported temporal questions with source citations and explains its abstentions. The strict pipeline returned zero answers on the held-out TimeQA benchmark. [Final handoff](docs/HANDOFF.md) · [Evaluation results](reports/PHASE_09_EVALUATION.md#results-on-timeqa)
+Active development is moving to a **Temporal Knowledge Graph Builder** for English TimeQA articles. The first implementation takes one article and emits a JSON graph with dated facts and exact source quotes. The original **Temporal Consistency-Aware Question Answering (TCA-QA)** research prototype and its benchmark remain available. [QA handoff](docs/HANDOFF.md) · [QA evaluation](reports/PHASE_09_EVALUATION.md#results-on-timeqa)
 
-## Agreed project direction
+## Original QA research scope
 
 - Scope: single-document question answering.
 - Approach: hybrid neuro-symbolic.
@@ -21,6 +21,75 @@ $TcaqaPython = '.\.venv\Scripts\python.exe'
 ```
 
 ## Quick demo
+
+### Explore the graph in a browser
+
+From the repository root, start the local demo with the Python environment above.
+
+```powershell
+& .\.venv\Scripts\python.exe -m tcaqa.graph_web
+```
+
+Open [the local demo](http://127.0.0.1:8765/). The opening view builds Richard Court's graph when `data/raw/timeqa-annotated-dev.json` is present. The bundled synthetic article is also selectable, and **Teks sendiri** accepts one English article and its subject name. Use `--timeqa-annotations` to pass a different local path to the Dev file, or `--port` to choose another local port.
+
+Choose **Katalog TimeQA** under **Sumber** to search by article title or `/wiki/…` ID. The catalogue reads the official JSON files named `timeqa-annotated-train.json`, `timeqa-annotated-dev.json`, and `timeqa-annotated-test.json` under `data/raw/` when available. With all three files, it exposes 4,931 distinct articles. Select an article, then press **Bangun graf** to run extraction on its text.
+
+Click a relation to see its interval or event time and exact source quotes. Enter `1997` or `2018` in **Filter tahun** to see the change in Richard Court's position. The filter uses the calendar years covered by the source time labels. The fact history keeps all extracted facts visible. Press `Ctrl+C` in the server terminal to stop the demo.
+
+### Build a temporal graph
+
+Use the Python environment from the setup above. The first command runs the bundled synthetic example. The second reads Richard Court's article from the [TimeQA Dev annotations at the audited revision](https://raw.githubusercontent.com/wenhuchen/Time-Sensitive-QA/38b05989070c1168b2bef3d5a2656afeeba763dc/dataset/annotated_dev.json). Save the download as `data/raw/timeqa-annotated-dev.json` or pass its local path.
+
+```powershell
+$GraphCli = '.\.venv\Scripts\tcaqa-build-graph.exe'
+& $GraphCli --document examples/temporal-qa.txt --subject Mira
+& $GraphCli --timeqa-annotations data/raw/timeqa-annotated-dev.json --document-id /wiki/Richard_Court
+```
+
+The TimeQA adapter uses the page ID and article paragraphs, with the title as the subject. Richard Court's graph contains two dated positions, Premier of Western Australia (1993–2001) and Australian Ambassador to Japan (2017–2020). Each edge includes a normalized `valid_time` and `evidence_spans` with Unicode character offsets. ID values are local to the graph. `temporal_kind` distinguishes a validity period, a dated observation, and an event. Repeated evidence can support one edge. Separate periods remain separate edges.
+
+The baseline covers a few English sentence patterns for five relations. It skips statements with ambiguous time or subject linkage and returns `NO_SUPPORTED_TEMPORAL_FACTS` for empty graphs. A diagnostic pass produced nonempty graphs for 2 of 748 Dev articles. [Build log](BUILD_LOG.md#temporal-knowledge-graph-builder-pilot--2026-11-25)
+
+### Evaluate the graph baseline on Dev
+
+The evaluator builds each article's graph from its title and text, then compares the output against the official Dev annotations. Choose a fresh output file for each run.
+
+```powershell
+& .\.venv\Scripts\python.exe -m tcaqa.graph_evaluation `
+  --dev-annotations data/raw/timeqa-annotated-dev.json `
+  --output data/processed/graph-eval-dev/baseline.json
+```
+
+The JSON contains document coverage, triple precision/recall/F1, exact temporal fact scores, per-relation counts, and the evidence and reference intervals for each emitted edge. Scoring uses annotated article–relation pairs. Triple matching ignores case and whitespace differences. Temporal exact matching requires both normalized endpoints, retaining their source precision. Calendar overlap is diagnostic. Evidence offset checks establish that a quote matches its source slice. TimeQA selects particular facts per article, so unmatched predictions require source review before judging semantic accuracy. [Results and protocol](BUILD_LOG.md#graph-evaluator-and-dev-baseline--2026-11-26)
+
+### Prepare Train examples for graph extraction
+
+```powershell
+& .\.venv\Scripts\python.exe -m tcaqa.graph_training `
+  --train-annotations data/raw/timeqa-annotated-train.json `
+  --dev-annotations data/raw/timeqa-annotated-dev.json `
+  --test-annotations data/raw/timeqa-annotated-test.json `
+  --output data/processed/graph-training-v1
+```
+
+Dev and Test provide only page IDs and exact text hashes for excluding overlap from Train. `examples.jsonl` contains Train object spans, relation labels, and time diagnostics. `manual_review.jsonl` contains a reproducible sample of date ambiguities. For a manual review, record the source quote, the precise begin and end labels it supports, and whether the time is explicit, inferred from surrounding text, or unknown. A matching date expression in the sentence is a candidate for review and can still refer to another event. [Preparation results](BUILD_LOG.md#timeqa-catalogue-and-local-train-preparation--2026-11-26)
+
+### Run the hybrid graph
+
+The [application pipeline](docs/PIPELINE_APLIKASI.md) describes both extraction modes. The hybrid pilot uses the [pinned MiniLM CPU environment](#standard-extractive-qa-baseline) and optionally a local NER checkpoint. The verified NER checkpoint is [DistilBERT-NER at revision `dfa2838`](https://huggingface.co/dslim/distilbert-NER/tree/dfa2838a127384aabb82ed7719e16dab84c42a2a). Both loaders use local safetensors and a fast tokenizer. Pass the paths where those files are installed.
+
+```powershell
+$HybridOptions = @(
+  '--minilm-model-dir', 'models/minilm-uncased-squad2',
+  '--ner-model-dir', 'models/distilbert-ner'
+)
+$CpuPython = '.\.venv\baseline\Scripts\python.exe'
+& $CpuPython -m tcaqa.graph_web --port 8767 @HybridOptions
+```
+
+The same flags apply to `tcaqa.graph_cli` and `tcaqa.graph_evaluation`. Passing the MiniLM directory alone enables the comparison without NER. The default context budget is eight per relation per article and the default null margin is zero. The evaluator records these settings, model hashes, and counts of selected and scored contexts. [Dev comparison](BUILD_LOG.md#hybrid-graph-extraction-on-dev--2026-11-26)
+
+### Ask a temporal question
 
 ```powershell
 $TcaqaCli = '.\.venv\Scripts\tcaqa.exe'

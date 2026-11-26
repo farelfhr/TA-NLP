@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Graf Pengetahuan Temporal · TimeQA</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> TimeQA</div>
+      <span class="local-label"><i aria-hidden="true"></i> Demo lokal</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="page-heading">
+      <h1>Graf Pengetahuan Temporal</h1>
+      <p>Ekstrak fakta dari artikel dan lihat kapan setiap relasi berlaku.</p>
+    </div>
+
+    <div class="workspace">
+      <aside class="panel input-panel" aria-labelledby="document-heading">
+        <h2 id="document-heading">Dokumen</h2>
+        <form id="source-form">
+          <label for="source">Sumber</label>
+          <select id="source" disabled><option value="custom">Teks sendiri</option></select>
+          <div id="catalogue" hidden>
+            <label for="article-search">Cari judul atau ID artikel</label>
+            <input id="article-search" type="search" placeholder="Misalnya Firuz Bey">
+            <label for="article-picker">Artikel TimeQA</label>
+            <select id="article-picker" aria-describedby="catalogue-status"></select>
+            <p id="catalogue-status" class="subtle" role="status"></p>
+          </div>
+          <label for="subject">Nama subjek</label>
+          <input id="subject" type="text" placeholder="Contoh: Richard Court" required>
+          <label for="article">Artikel berbahasa Inggris</label>
+          <textarea id="article" rows="8" placeholder="Tempel teks artikel di sini" required></textarea>
+          <button id="build" class="primary" type="submit" disabled>Bangun graf <span aria-hidden="true">→</span></button>
+          <p id="source-status" class="subtle" role="status" aria-live="polite">Memuat sumber…</p>
+        </form>
+      </aside>
+
+      <div class="results">
+        <section class="panel graph-panel" aria-labelledby="graph-heading" id="results">
+          <div class="graph-header">
+            <div>
+              <h2 id="graph-heading">Graf relasi</h2>
+              <p id="graph-summary" class="subtle">Menunggu dokumen</p>
+            </div>
+            <div class="filter">
+              <label for="year">Filter tahun</label>
+              <div class="filter-controls">
+                <input id="year" type="number" min="1" max="9999" step="1" placeholder="Semua tahun" disabled>
+                <button id="clear-year" class="plain" type="button" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="graph-content">
+            <div id="graph-stage" class="graph-stage">
+              <canvas id="links" aria-hidden="true"></canvas>
+              <div id="graph-empty" class="empty-state">Bangun graf untuk melihat relasi.</div>
+              <div id="diagram" class="diagram" hidden>
+                <div class="subject-cell"><div class="subject-node" id="subject-node"></div></div>
+                <div class="branches" id="branches"></div>
+              </div>
+            </div>
+            <aside class="evidence" aria-labelledby="evidence-heading">
+              <h3 id="evidence-heading">Bukti sumber</h3>
+              <div id="evidence" aria-live="polite"><p class="subtle">Pilih relasi untuk membaca kutipannya.</p></div>
+            </aside>
+          </div>
+          <div class="graph-footer" id="graph-footer" hidden>
+            <span><i class="legend-dot subject-dot" aria-hidden="true"></i> Subjek</span>
+            <span><i class="legend-dot object-dot" aria-hidden="true"></i> Objek</span>
+            <span class="graph-hint">Klik relasi untuk melihat bukti.</span>
+          </div>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="history-heading" id="history" hidden>
+          <h2 id="history-heading">Riwayat fakta</h2>
+          <div id="fact-list" class="fact-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,20 +1,29 @@
 # TCA-QA Project Status
 
-**Overall status:** RESEARCH HANDOFF DELIVERED — BENCHMARK ACCEPTANCE OPEN
+**Active work** Temporal Knowledge Graph Builder pilot.
 
-**Current phase:** Phase 10 — Final documentation and handoff
+**Last updated** 2026-11-26.
 
-**Phase status:** BLOCKED at product acceptance
+## Graph builder pilot
 
-**Last updated:** 2026-11-23
+- The CLI converts one UTF-8 text document or TimeQA article into JSON nodes and edges with time and exact source quotes. The first rule baseline declares five relation types.
+- The Dev article for Richard Court yielded two dated positions. A diagnostic scan of 748 unique Dev articles produced three edges across two articles, all `P39`. This measures how often the current baseline builds a nonempty graph.
+- The local browser demo builds both sample and pasted articles. It displays selectable relations, a year filter, chronological facts, and exact evidence quotes. Its end-to-end flow passed on desktop and mobile Chrome. [Browser demo](README.md#explore-the-graph-in-a-browser)
+- The Dev evaluator matched 2 of 2,603 annotated triples and 1 of 2,913 exact temporal facts across 748 articles. The three emitted edges covered one of 52 annotated relation types. The report was reproduced byte-for-byte. [Dev metrics](data/processed/graph-eval-dev/baseline.json) · [Definitions and cases](BUILD_LOG.md#graph-evaluator-and-dev-baseline--2026-11-26)
+- The browser catalogue contains 4,931 distinct articles from the three official local files. It loads a selected article and sends its text to the baseline for live extraction. [Browser demo](README.md#explore-the-graph-in-a-browser)
+- The local preparation run exported 13,508 positive Train examples across 70 relation types after excluding 58 articles shared with Dev or Test. It sampled 10 date-alignment cases for manual review. [Preparation report](data/processed/graph-training-v1/report.json)
+- The optional MiniLM and DistilBERT-NER graph modes ran offline on all 748 Dev articles. Both returned the same three facts as the rule baseline. The current subject, relation, and date rules admitted only three candidate contexts. The next task is broader context selection grounded in article text. [Hybrid Dev comparison](BUILD_LOG.md#hybrid-graph-extraction-on-dev--2026-11-26)
+- The proposed next-stage requirements define how to measure candidate recall and verify that broader selection improves the final graph. [Requirements](docs/phases/GRAPH_CONTEXT_SELECTION_REQUIREMENTS.md)
 
-## Agreed project settings
+## Historical QA project settings
+
+The Phase 10 QA research handoff was delivered on 2026-11-23. Its product acceptance gate remained open after the frozen benchmark.
 - Single-document QA
 - Hybrid neuro-symbolic
 - English
 - TimeQA primary dataset direction
 
-## Current state
+## Historical QA implementation
 - Project knowledge file prepared.
 - PRD, architecture, roadmap, contracts, evaluation plan, and Codex workflow prepared.
 - The [Phase 00 audit report](reports/dataset_audit/PHASE_00_AUDIT.md) includes the archive inventory, exhaustive span checks, split comparisons, temporal and relation diagnostics, source review, environment report, and reproduction commands.
@@ -43,7 +52,7 @@
 - The handoff guide documents setup, demos, upstream notices, the benchmark replay, and known issues. A new model-free Windows environment passed all 215 tests and all three installed CLI demos. [Handoff guide](docs/HANDOFF.md)
 - The new TimeQA export, Dev scoring and calibration, frozen configuration, and all three benchmark outputs reproduced byte for byte. The held-out replay confirmed zero coverage for the strict pipeline. [Phase 10 validation](BUILD_LOG.md#phase-10--2026-11-23)
 
-## Next recommended task
+## QA handoff recommendation
 
 **Improve question scope resolution and source fact extraction on Train and Dev, then evaluate the frozen revision on an independently held-out set.**
 

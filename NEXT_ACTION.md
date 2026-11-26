@@ -1,5 +1,5 @@
 # Next Action
 
-The [research handoff](docs/HANDOFF.md) is available. The [frozen benchmark](reports/PHASE_09_EVALUATION.md#results-on-timeqa) records zero coverage for the strict pipeline.
+**Broaden grounded context selection** before asking MiniLM for an object. The [next-stage requirements](docs/phases/GRAPH_CONTEXT_SELECTION_REQUIREMENTS.md) specify candidate recall, reference splits, tests, source review, and the conditions that would justify fine-tuning. Use the [hybrid pilot](BUILD_LOG.md#hybrid-graph-extraction-on-dev--2026-11-26) for comparison.
 
-The next engineering task is to improve question scope resolution and source fact extraction on Train and Dev. Freeze the revised pipeline and evaluate it on an independently held-out set to measure coverage alongside selective risk. The historical Phase 09 result remains the reference for the current implementation.
+The [original QA handoff](docs/HANDOFF.md) and [frozen benchmark](reports/PHASE_09_EVALUATION.md#results-on-timeqa) document the previous research track.

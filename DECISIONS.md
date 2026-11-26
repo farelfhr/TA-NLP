@@ -179,6 +179,40 @@ Append new material decisions; do not erase history. Use status `ACCEPTED`, `PRO
 - **Acceptance** Keep the project-level gate open because both strict TimeQA tracks had zero coverage. Record Phase 10 as blocked at acceptance once the documentation and validation are delivered. Continue to use the frozen run as the historical result.
 - **Authority** The owner authorized Phase 10 on 2026-11-23.
 
+## Temporal Knowledge Graph Builder pivot
+
+### D-019 — Start with a single-article graph pilot
+
+- **Status** Accepted for the first implementation on 2026-11-25.
+- **Product direction** Build temporal graphs from English TimeQA documents. The first entry point emits document-scoped nodes and edges with time and source evidence. TimeQA annotations are reserved for future supervised development and evaluation. The graph builder reads the title and article text at inference.
+- **Pilot** Use a deterministic baseline for a few explicit relation and time patterns. Demonstrate two independently dated facts in a real Dev article. Retain the frozen QA package modules and evaluation artifacts as the historical reference.
+- **Open** The broad relation extractor, graph evaluation protocol, UI, and revised product acceptance criteria need their own decisions after the pilot.
+
+### D-020 — Expose the graph pilot through a local browser demo
+
+- **Status** Accepted for the demo on 2026-11-26.
+- **Scope** Serve a single-document demo on loopback with the existing graph builder. Use and label a TimeQA Dev example when available, a synthetic example, or pasted English text with a subject name.
+- **Interaction** Allow year filtering and source inspection for each edge. The filter projects existing source intervals to calendar years. The UI highlights literal time cues when present in a quote.
+- **Implementation** Use a standard-library Python HTTP server and packaged HTML, CSS, and JavaScript assets for local use.
+
+### D-021 — Measure graph annotation agreement on official Dev
+
+- **Scope** Use all official Dev articles for the first descriptive baseline. Build graphs from each distinct document's title and text. Use annotation records to derive references only. Keep a document-disjoint development and final evaluation protocol for later model selection.
+- **Scoring** Score unique document–subject–relation–object keys within annotated document–relation pairs using normalized exact text. Score exact normalized endpoint pairs in addition to triples. Nonempty targets with unusable dates still contribute triple references. Calendar overlap and exact source-slice counts are diagnostics.
+- **Interpretation** TimeQA annotations cover selected facts. Review output against the document to establish the validity of predictions absent from annotations.
+
+### D-022 — Index official articles and prepare document-disjoint Train examples
+
+- **Catalogue** Index the three official annotation files locally by page ID and require identical paragraph text when an ID repeats. The UI fetches individual article text on selection and runs the graph baseline from that text.
+- **Preparation** Exclude Train articles that share a page ID or exact joined text with Dev or Test. Retain positive Train object offsets and annotated periods as distinct fields. Record same-sentence date alignment as a diagnostic and sample unresolved cases for source review.
+- **Open** A pretrained experiment and any subsequent fitting require checkpoint and runtime selection. Downloads are pending owner approval.
+
+### D-023 — Pilot local MiniLM and NER in graph extraction
+
+- **Scope** The owner approved the pinned MiniLM, DistilBERT-NER, and CPU dependency downloads on 2026-11-26. Enable local model inference through the graph CLI, web server, and Dev evaluator.
+- **Candidate and evidence policy** Select explicit temporal clauses for the initial four relation types. NER prioritizes contexts with relevant named entities within the inference budget. MiniLM supplies candidate object spans, which must match the grounded clause before building graph edges.
+- **Evaluation** Compare rule, MiniLM, and NER plus MiniLM on official Dev as a descriptive baseline. Keep the rule engine as the default while context selection is limited.
+
 ## Decision template
 
 ```text

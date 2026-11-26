@@ -332,6 +332,135 @@ git diff --check
 - **Handoff checks** The reproduction block parsed under PowerShell 7. Local README and handoff links resolved. All 28 frozen Python source hashes matched, and Git reported LF checkout rules for the hashed files and demo. Whitespace and preflight inventory checks limited the diff to the seven handoff files.
 - **Next** Improve question scope and source fact extraction on Train and Dev, then evaluate a new frozen run on independently held-out data.
 
+## Temporal Knowledge Graph Builder pilot — 2026-11-25
+
+- **Scope** Added `src/tcaqa/graph.py`, `src/tcaqa/graph_cli.py`, the `tcaqa-build-graph` entry point, and ten regression cases in `tests/test_graph.py`. The graph reuses the time parser and evidence span representation. The TimeQA input adapter passes only page ID, title, text, and paragraph offsets to the extractor.
+- **Development data** Read the 750 Dev annotation records at upstream revision `38b05989070c1168b2bef3d5a2656afeeba763dc`. Local file SHA-256 is `7d851056974c2af85abc2167a4416a8b376a3f4e84541af488b6197edd76a4f7`. The input and generated JSON are ignored by Git.
+- **Diagnostic** Grouped by `link`, checked identical `paras` on repeated records, and processed each of the 748 unique articles once. Three `P39` edges were emitted across two articles. Every emitted citation matched its exact character slice. Richard Court yielded two periods and Firuz Bey yielded one. This diagnostic counts output and checks provenance. A gold-based accuracy evaluation is pending.
+- **Regression scope** Verified 28 existing QA source files byte-for-byte against Git HEAD. Four source files already differ from the historical Phase 09 hashes in HEAD. The installed QA smoke returned `archivist` with the original citation.
+- **Next** Expand and evaluate relation and time extraction on TimeQA Train and Dev before claiming broad relation coverage.
+
+Commands below ran on bundled CPython 3.12.14. Tests and lint used the repository's pinned development packages in `.cache/pivot-deps`.
+
+```powershell
+$Python = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+$env:PYTHONPATH = 'src;.cache/pivot-deps'
+& $Python -B -m pytest -p no:cacheprovider -q tests/test_graph.py
+& $Python -B -m pytest -p no:cacheprovider -q
+& $Python -B -m ruff check --no-cache src tests
+& $Python -B -m ruff format --no-cache --check src tests
+git diff --check
+```
+
+The graph suite passed 10 cases and the full suite passed 247. Ruff lint and format checks passed for 46 files. The whitespace check passed.
+
+An offline wheel install from a clean local source copy succeeded with `pip install --no-index --no-build-isolation --no-deps --target .cache/pivot-install .cache/pivot-package`. The installed console entry points passed the following smoke commands.
+
+```powershell
+$env:PYTHONPATH = '.cache/pivot-install;.cache/pivot-deps'
+$GraphCli = '.\.cache\pivot-install\bin\tcaqa-build-graph.exe'
+& $GraphCli --help
+& $GraphCli --document examples/temporal-qa.txt --subject Mira
+& $GraphCli --timeqa-annotations data/raw/timeqa-annotated-dev.json --document-id /wiki/Richard_Court
+& '.\.cache\pivot-install\bin\tcaqa.exe' ask --document examples/temporal-qa.txt --question 'What role did Mira hold in 2012?' --format text
+```
+
+The synthetic graph contained four edges. The Dev example contained three nodes and two edges and is available locally at `data/processed/graph-pilot/richard-court.json`.
+
+## Local graph demo — 2026-11-26
+
+- **Scope** Added `src/tcaqa/graph_web.py`, three packaged web assets, and four HTTP integration cases. Moved the TimeQA article loader into `src/tcaqa/data/graph_documents.py` for reuse by both frontends. The browser calls the existing rule-based graph builder.
+- **Demo** Started `python -B -m tcaqa.graph_web --port 8765` on loopback. The Richard Court graph rendered three nodes and two edges. Browser checks exercised selecting an edge, inspecting the exact quote, filtering 1997 and 2018, showing an empty year, resetting, switching examples, and building custom text. The mobile run checked layout width and touch selection at 390 CSS pixels.
+- **Results** `python -B -m pytest -p no:cacheprovider -q` passed all 251 cases with loopback access. `python -B -m ruff check --no-cache src tests`, `python -B -m ruff format --no-cache --check src tests`, `node --check src/tcaqa/web_assets/app.js`, and `git diff --check` passed. Browser validation used Chrome headless with Playwright. Screenshots are available under `data/processed/graph-pilot/`.
+- **Packaging** `pip wheel --no-index --no-build-isolation --no-deps --wheel-dir .cache/ui-wheel .cache/ui-package` built from a clean local source copy. The wheel includes all three `web_assets` files.
+- **Limitation** The graph still uses the rule baseline measured in the previous entry. The next engineering task is broader article-to-fact extraction and Dev evaluation.
+
+## Graph evaluator and Dev baseline — 2026-11-26
+
+- **Scope** Added `src/tcaqa/graph_evaluation.py` and five evaluator tests. Shared title normalization with the existing TimeQA document loader. The evaluator groups official Dev annotations by article and gives the baseline only the document and subject. This is a descriptive run on official Dev. It did not score Test or fit an extractor.
+- **Reference protocol** Ignore empty targets. For each article, deduplicate positive triples by subject, relation, and object after NFC normalization, case-folding, and whitespace normalization. Include predictions in precision denominators only when that article and relation are annotated. Deduplicate scorable temporal facts by triple and both normalized endpoints. Five positive segments had ambiguous short years and were ineligible for date scoring. Exact endpoint labels, possible calendar overlap, and literal citation offsets have different meanings.
+- **Limitations** TimeQA annotates selected facts and sometimes uses month labels where the text gives years. Strict agreement is sensitive to these differences. Dev has eight articles with exact text also present in Test. The audit documents how a later held-out protocol can exclude these from development.
+
+| Diagnostic | Observed result |
+|---|---|
+| Nonempty graphs | 2 of 748 articles (0.27%) |
+| Triple agreement | 2 matches, 3 predictions, 2,603 gold triples. Precision 66.67%, recall 0.0768%, F1 0.1535%. |
+| Exact temporal fact agreement | 1 match, 3 predictions, 2,913 gold temporal facts. Precision 33.33%, recall 0.0343%, F1 0.0686%. |
+| Recovered relation types | 1 of 52 (`P39`) |
+| Literal citation offsets | 5 of 5 emitted span occurrences matched the source text. |
+
+Firuz Bey's Scutari position matched both annotated endpoints (1496–1502). Richard Court's premiership matched the triple with an overlapping period. The graph emitted 1993–2001, and TimeQA annotated February 1993–February 1998. The Australian ambassador role and 2017–2020 appear together in the source, with no matching triple in the Dev annotations.
+
+```powershell
+$Python = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+$env:PYTHONPATH = 'src;.cache/pivot-deps'
+& $Python -B -m pytest -p no:cacheprovider -q tests/test_graph_evaluation.py tests/test_graph.py tests/test_timeqa.py tests/test_intervals.py
+& $Python -B -m pytest -p no:cacheprovider -q
+& $Python -B -m ruff check --no-cache src tests
+& $Python -B -m ruff format --no-cache --check src tests
+& $Python -B -m tcaqa.graph_evaluation --dev-annotations data/raw/timeqa-annotated-dev.json --output data/processed/graph-eval-dev/baseline.json
+& $Python -B -m tcaqa.graph_evaluation --dev-annotations data/raw/timeqa-annotated-dev.json --output .cache/graph-eval-dev-replay/baseline.json
+git diff --check
+```
+
+The 80 targeted tests and all 256 repository tests passed. Ruff lint and format checks passed for 51 files. The two reports matched byte-for-byte with SHA-256 `fe231bd85ea061d9891328c7e0830c762f4c9348d6c059adeb01b594b1c0715c`. Dev input SHA-256 remained `7d851056974c2af85abc2167a4416a8b376a3f4e84541af488b6197edd76a4f7`. [Local JSON report](data/processed/graph-eval-dev/baseline.json)
+
+## TimeQA catalogue and local Train preparation — 2026-11-26
+
+- **Catalogue** Added the deduplicated reader in `src/tcaqa/data/graph_documents.py`, a metadata index and single-article API in `src/tcaqa/graph_web.py`, and browser search controls. The browser smoke checked that the API returned 4,931 unique article IDs, then found Firuz Bey by title and generated the Scutari relation from the selected text. Earlier example, filter, evidence, and pasted-text flows still passed in Chrome desktop and mobile.
+- **Preparation** Added `src/tcaqa/graph_training.py`. Exported 13,508 positive span examples from 3,442 eligible Train articles and 70 relation types. Excluded 58 Train articles via page ID or exact context hash against Dev and Test. Both holdout files supplied identity fields only. The single-sentence lexical diagnostic found 573 examples with one matching date cue, 5,061 with different endpoints, 3,827 with multiple cues, 3,335 with no cue, 687 with an unresolved text cue, and 25 with unresolved annotation times.
+- **Artifacts** `data/processed/graph-training-v1/examples.jsonl`, `manual_review.jsonl`, and `report.json` reproduced byte-for-byte. The review sample contains 10 Train cases. Matching dates alone establish neither attachment nor the correctness of the time label.
+- **Model state** The workstation reports an RTX 4060 Laptop GPU with 8 GB VRAM. No local checkpoint was found. The proposed neural pilot is pending download approval. Corpus-wide catalogue access is available with the rule baseline.
+
+```powershell
+$Python = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+$env:PYTHONPATH = 'src;.cache/pivot-deps'
+& $Python -B -m pytest -p no:cacheprovider -q tests/test_graph_training.py tests/test_graph_documents.py tests/test_graph.py tests/test_graph_evaluation.py
+& $Python -B -m pytest -p no:cacheprovider -q
+& $Python -B -m ruff check --no-cache src tests
+& $Python -B -m ruff format --no-cache --check src tests
+node --check src/tcaqa/web_assets/app.js
+& $Python -B -m tcaqa.graph_training --train-annotations data/raw/timeqa-annotated-train.json --dev-annotations data/raw/timeqa-annotated-dev.json --test-annotations data/raw/timeqa-annotated-test.json --output data/processed/graph-training-v1
+git diff --check
+```
+
+The targeted suite passed 19 cases. Full pytest passed all 261 cases with local loopback access. Ruff lint and format checks passed for 54 files. The browser smoke ran against port 8766 using the local Chrome and Playwright runtime.
+
+## Hybrid graph extraction on Dev — 2026-11-26
+
+- **Implementation** Added `src/tcaqa/graph_hybrid.py`, `src/tcaqa/graph_models.py`, and six regression tests. Wired the optional model mode into the graph CLI, web server, and Dev evaluator. The graph serializer is shared. The year filter uses the same mixed-precision interval projection as the evaluator.
+- **Model setup** Installed the locked CPU dependencies into `.cache/graph-neural-deps` after owner approval. Used `deepset/minilm-uncased-squad2` revision `934656cdda79824eabf503ed56e15c01ddbdbe3f` with its existing SHA-256 checks. Used `dslim/distilbert-NER` revision `dfa2838a127384aabb82ed7719e16dab84c42a2a`. Reports record checkpoint-file hashes and the inference configuration. Model runs used local safetensors with offline environment flags.
+- **Evidence behavior** The initial model run chose `Sanjak-bey` from the Firuz Bey assertion. A targeted fix retains the complete cited role when MiniLM selects its exact head and the remaining text is an attached `of` or `for` complement in the same clause. Richard Court's coordinated positions are scored in separate source fragments. The diagnostic Dev replay includes this fix. It is a development result and has no Test score.
+
+| Mode | Articles with edges / 748 | Matching triples / 2,603 | Exact temporal facts / 2,913 | Recovered relation types / 52 |
+|---|---:|---:|---:|---:|
+| Rules | 2 | 2 | 1 | 1 |
+| MiniLM | 2 | 2 | 1 | 1 |
+| NER + MiniLM | 2 | 2 | 1 | 1 |
+
+Both neural modes scored all three eligible candidate contexts and produced the same three predictions as the rule baseline. NER prioritized one context. Every article was within the default budget of eight contexts per relation, so the prioritization did not change which contexts were scored. All five cited span occurrences matched the original source slices. The current candidate selection is the first bottleneck to address.
+
+```powershell
+$Python = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+$env:PYTHONPATH = 'src;.cache/graph-neural-deps;.cache/pivot-deps'
+$env:HF_HUB_OFFLINE = '1'
+$env:TRANSFORMERS_OFFLINE = '1'
+$Dev = 'data/raw/timeqa-annotated-dev.json'
+$MiniLM = 'models/minilm-uncased-squad2'
+$NER = 'models/distilbert-ner'
+& $Python -B -m tcaqa.graph_evaluation --dev-annotations $Dev --output .cache/graph-hybrid-baseline-replay/baseline.json
+& $Python -B -m tcaqa.graph_evaluation --dev-annotations $Dev --minilm-model-dir $MiniLM --output data/processed/graph-hybrid-dev-v1/minilm.json
+& $Python -B -m tcaqa.graph_evaluation --dev-annotations $Dev --minilm-model-dir $MiniLM --ner-model-dir $NER --output data/processed/graph-hybrid-dev-v1/ner-minilm.json
+& $Python -B -m tcaqa.graph_web --port 8767 --minilm-model-dir $MiniLM --ner-model-dir $NER
+```
+
+The rule replay was byte-identical to the saved baseline. The Chrome smoke passed with the real checkpoints, two Richard Court positions, three synthetic facts, source quote highlights, and a mixed month–year filter. The model-free suite passed all 267 tests with `python -B -m pytest -p no:cacheprovider -q`. The targeted graph, evaluator, and interval suite passed 79 tests. Ruff lint, Ruff format check, `node --check src/tcaqa/web_assets/app.js`, and `git diff --check` passed. [MiniLM report](data/processed/graph-hybrid-dev-v1/minilm.json) · [NER + MiniLM report](data/processed/graph-hybrid-dev-v1/ner-minilm.json)
+
+## Next-stage graph requirements and release validation — 2026-11-26
+
+- **Documentation** Added [requirements for broader context selection](docs/phases/GRAPH_CONTEXT_SELECTION_REQUIREMENTS.md). They define span-based candidate recall, a document-disjoint Dev comparison, source review, and the evidence needed before deciding whether to fine-tune. Linked the requirements from `NEXT_ACTION.md` and `STATUS.md`.
+- **Validation** `python -B -m pytest -p no:cacheprovider -q` passed all 267 tests. `python -B -m ruff check --no-cache src tests`, `python -B -m ruff format --no-cache --check src tests`, `node --check src/tcaqa/web_assets/app.js`, and `git diff --check` passed. Checked local Markdown links in the pipeline and requirements documents. `git ls-remote --exit-code origin refs/heads/main` confirmed that local HEAD and remote `main` started from the same commit.
+
 ## Build entry template
 
 ```markdown
